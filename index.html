@@ -1,0 +1,847 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111a">
+<meta name="description" content="VexityBuilds - Custom Minecraft building services.">
+<title>VexityBuilds | Minecraft Builds</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #10111a;
+  --panel: #191b29;
+  --panel2: #202235;
+  --purple: #9670ff;
+  --purple2: #b39aff;
+  --text: #f5f3ff;
+  --muted: #a6a5b8;
+  --border: rgba(255,255,255,.09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+  min-height: 100vh;
+}
+
+button, a { font: inherit; }
+
+button { cursor: pointer; }
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #10111a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.intro-message {
+  text-align: center;
+  font-size: clamp(25px, 5vw, 46px);
+  font-weight: 800;
+  opacity: 0;
+  transform: scale(.15);
+  max-width: 750px;
+  line-height: 1.4;
+}
+
+.intro-message.show {
+  animation: zoomIn 2s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+@keyframes zoomIn {
+  0% { opacity: 0; transform: scale(.15); }
+  65% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+#app {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  min-height: 100vh;
+}
+
+#app.loaded { opacity: 1; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(16,17,26,.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav {
+  max-width: 1100px;
+  margin: auto;
+  padding: 17px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--purple); }
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-links button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 11px 15px;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.nav-links button:hover,
+.nav-links button.active {
+  color: white;
+  background: var(--panel2);
+}
+
+.nav-links button.active {
+  box-shadow: inset 0 -2px var(--purple);
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 55px 22px 100px;
+}
+
+.page { display: none; }
+.page.active {
+  display: block;
+  animation: fadeUp .45s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero {
+  padding: 35px 0 45px;
+}
+
+.eyebrow {
+  display: inline-block;
+  background: rgba(150,112,255,.13);
+  color: var(--purple2);
+  border: 1px solid rgba(150,112,255,.24);
+  border-radius: 30px;
+  padding: 8px 13px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+h1 {
+  font-size: clamp(38px, 7vw, 68px);
+  line-height: 1.12;
+  letter-spacing: -3px;
+  margin: 23px 0 15px;
+}
+
+h1 span, h2 span { color: var(--purple2); }
+
+h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin: 0 0 15px;
+}
+
+h3 { margin-top: 0; }
+
+p {
+  color: var(--muted);
+  line-height: 1.85;
+}
+
+.hero p {
+  max-width: 650px;
+  font-size: 16px;
+}
+
+.section-heading { margin: 55px 0 22px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 20px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform .25s, border-color .25s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(150,112,255,.5);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--panel2);
+}
+
+.card-content { padding: 20px; }
+
+.card-content h3 { margin-bottom: 5px; }
+
+.card-content p { margin: 0; font-size: 13px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 20px;
+}
+
+.panel p:last-child { margin-bottom: 0; }
+
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.price {
+  padding: 20px 12px;
+  text-align: center;
+  background: var(--panel2);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.price strong {
+  display: block;
+  color: var(--purple2);
+  font-size: 23px;
+  margin-top: 9px;
+}
+
+.price small {
+  color: var(--muted);
+}
+
+.info-list {
+  color: var(--muted);
+  line-height: 2;
+  padding-left: 20px;
+}
+
+.email-link {
+  color: var(--purple2);
+  text-decoration: none;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.email-link:hover { text-decoration: underline; }
+
+.example-group { margin-bottom: 45px; }
+
+.example-group h3 {
+  font-size: 21px;
+  margin-bottom: 17px;
+}
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 15px;
+}
+
+.image-grid a {
+  display: block;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.image-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  transition: transform .3s;
+}
+
+.image-grid a:hover img { transform: scale(1.04); }
+
+.music-controls {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 30;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.35);
+}
+
+.music-controls button {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+
+.music-controls button:hover {
+  background: var(--purple);
+}
+
+#trackName {
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 100px;
+}
+
+#warning {
+  position: fixed;
+  top: 85px;
+  right: 22px;
+  z-index: 50;
+  max-width: 320px;
+  padding: 17px 20px;
+  border: 1px solid rgba(255,190,90,.35);
+  background: #272116;
+  color: #ffe0a0;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  box-shadow: 0 10px 35px rgba(0,0,0,.3);
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+#warning.show {
+  animation: warningIn .4s ease forwards,
+             warningOut .6s ease 4.4s forwards;
+}
+
+@keyframes warningIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes warningOut {
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#youtube-player {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -100px;
+  bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media(max-width:650px) {
+  .nav {
+    flex-direction: column;
+    padding: 14px;
+  }
+  .nav-links { width: 100%; justify-content: center; }
+  .nav-links button { padding: 10px 12px; font-size: 12px; }
+  main { padding: 30px 16px 100px; }
+  .price-grid { grid-template-columns: repeat(2,1fr); }
+  .grid, .image-grid { grid-template-columns: 1fr; }
+  .music-controls { bottom: 12px; right: 12px; }
+  #warning { top: 125px; right: 12px; left: 12px; max-width: none; }
+  h1 { letter-spacing: -2px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO ANIMATION -->
+<div id="intro">
+  <div id="introText" class="intro-message"></div>
+</div>
+
+<!-- MAIN WEBSITE -->
+<div id="app">
+
+<header>
+  <nav class="nav">
+    <div class="logo">VEXITY<span>BUILDS</span></div>
+    <div class="nav-links">
+      <button class="active" onclick="showPage('home',this)">Home</button>
+      <button onclick="showPage('info',this)">Info</button>
+      <button onclick="showPage('examples',this)">Examples</button>
+    </div>
+  </nav>
+</header>
+
+<div id="warning">
+  ⚠ Please read the information and terms in the Info tab before attempting to make a purchase!
+</div>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+
+  <div class="hero">
+    <span class="eyebrow">MINECRAFT BUILDING SERVICES</span>
+    <h1>Bringing your ideas<br>to <span>life.</span></h1>
+    <p>
+      Welcome to VexityBuilds! I create custom Minecraft builds
+      with attention to detail, creativity, and quality.
+      Whether you're looking for a small project or a massive
+      build, let's make something great.
+    </p>
+  </div>
+
+  <div class="section-heading">
+    <h2>Featured <span>Builds</span></h2>
+    <p>A little preview of my building work.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <img src="https://i.imgur.com/H0k4NDR.jpg"
+           alt="Christmas Minecraft build"
+           onerror="this.style.opacity='.3'">
+      <div class="card-content">
+        <h3>Christmas Build</h3>
+        <p>A festive Minecraft project with seasonal detail.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="https://i.imgur.com/jrcmTCE.jpg"
+           alt="Mountain Minecraft build"
+           onerror="this.style.opacity='.3'">
+      <div class="card-content">
+        <h3>Mountain Build</h3>
+        <p>A custom mountain-themed Minecraft project.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="section-heading">
+    <h2>About <span>Me</span></h2>
+  </div>
+
+  <div class="panel">
+    <p>
+      Hi! I'm itzvexity. I've been playing Minecraft for well
+      over a decade, and it's a game I've always enjoyed.
+      Over the years, I've developed a strong passion for
+      building and creating things within the game.
+    </p>
+    <p>
+      I'm confident in my building abilities and also enjoy
+      PvP and redstone. I'm now looking to turn my passion
+      into a business, take on more custom projects, and
+      hopefully work with some bigger YouTubers in the future.
+    </p>
+    <p>
+      Outside of Minecraft, I'm also interested in cybersecurity
+      and coding. I'm always looking to learn new things,
+      improve my skills, and take on new challenges.
+    </p>
+  </div>
+
+</section>
+
+<!-- INFO -->
+<section id="info" class="page">
+
+  <div class="hero">
+    <span class="eyebrow">EVERYTHING YOU NEED TO KNOW</span>
+    <h1>Information & <span>Pricing.</span></h1>
+    <p>Here's how my building service works, what projects cost,
+       and how to get in touch.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Build <span>Pricing</span></h2>
+    <p>
+      Pricing depends on the size and complexity of the project.
+      These are the maximum price ranges for each category.
+      All prices are in USD.
+    </p>
+
+    <div class="price-grid">
+      <div class="price">
+        <small>Small</small>
+        <strong>Under $4</strong>
+      </div>
+      <div class="price">
+        <small>Medium</small>
+        <strong>Under $10</strong>
+      </div>
+      <div class="price">
+        <small>Large</small>
+        <strong>Under $40</strong>
+      </div>
+      <div class="price">
+        <small>Huge</small>
+        <strong>Under $130</strong>
+      </div>
+    </div>
+
+    <p>
+      The final price will always be discussed and agreed upon
+      before the project is started.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Payment <span>Methods</span></h2>
+    <p>I currently accept the following payment methods:</p>
+    <ul class="info-list">
+      <li>Cash App (USD)</li>
+      <li>Solana (SOL)</li>
+      <li>Bitcoin (BTC)</li>
+    </ul>
+    <p>
+      Cryptocurrency payments are accepted. The payment amount
+      and wallet details will be confirmed directly with you
+      before payment.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>How Ordering <span>Works</span></h2>
+    <ol class="info-list">
+      <li>Email me with your build idea and requirements.</li>
+      <li>We'll discuss the project, size, details, and price.</li>
+      <li>I'll complete the build.</li>
+      <li>I'll show you the finished project and ask whether
+          you'd like any changes or adjustments.</li>
+      <li>Once you're happy with the result, payment is made
+          using the agreed payment method.</li>
+    </ol>
+    <p>
+      I only request payment after the build is completed.
+      You'll have the opportunity to request tweaks before
+      purchasing the finished project.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Terms & <span>Important Notes</span></h2>
+    <ul class="info-list">
+      <li>Please agree on the project scope and final price
+          before work begins.</li>
+      <li>Payment is requested after completion and after
+          you've had the opportunity to request adjustments.</li>
+      <li>Crypto payment details and the exact amount will
+          be confirmed directly before sending funds.</li>
+      <li>Make sure you verify payment details carefully
+          before transferring cryptocurrency.</li>
+      <li>Contact me if you have any questions before ordering.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Contact <span>Me</span></h2>
+    <p>
+      Interested in ordering a build? Have a question?
+      Feel free to contact me through my business email.
+    </p>
+    <a class="email-link"
+       href="mailto:vexitybuilds@gmail.com">
+       vexitybuilds@gmail.com
+    </a>
+  </div>
+
+</section>
+
+<!-- EXAMPLES -->
+<section id="examples" class="page">
+
+  <div class="hero">
+    <span class="eyebrow">MY PREVIOUS WORK</span>
+    <h1>Build <span>Examples.</span></h1>
+    <p>Take a look at some of the Minecraft builds I've worked on.</p>
+  </div>
+
+  <div class="example-group">
+    <h3>01 / Christmas Build</h3>
+    <div class="image-grid">
+
+      <a href="https://imgur.com/H0k4NDR" target="_blank" rel="noopener">
+        <img src="https://i.imgur.com/H0k4NDR.jpg" alt="Christmas build 1">
+      </a>
+
+      <a href="https://imgur.com/ISVAdxO" target="_blank" rel="noopener">
+        <img src="https://i.imgur.com/ISVAdxO.jpg" alt="Christmas build 2">
+      </a>
+
+      <a href="https://imgur.com/fKr4sPI" target="_blank" rel="noopener">
+        <img src="https://i.imgur.com/fKr4sPI.jpg" alt="Christmas build 3">
+      </a>
+
+      <a href="https://imgur.com/SlP1yS7" target="_blank" rel="noopener">
+        <img src="https://i.imgur.com/SlP1yS7.jpg" alt="Christmas build 4">
+      </a>
+
+    </div>
+  </div>
+
+  <div class="example-group">
+    <h3>02 / Mountain Build</h3>
+    <div class="image-grid">
+      <a href="https://imgur.com/jrcmTCE" target="_blank" rel="noopener">
+        <img src="https://i.imgur.com/jrcmTCE.jpg" alt="Mountain build">
+      </a>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  VexityBuilds © 2026 · Built with creativity.
+</footer>
+
+</div>
+
+<!-- MUSIC PLAYER -->
+<div class="music-controls">
+  <span id="trackName">Music off</span>
+  <button id="playBtn" onclick="toggleMusic()">▶ Play</button>
+  <button id="muteBtn" onclick="toggleMute()">Mute</button>
+</div>
+
+<div id="youtube-player"></div>
+
+<script>
+/* PAGE NAVIGATION */
+
+function showPage(page, button) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+
+  document.getElementById(page).classList.add('active');
+
+  document.querySelectorAll('.nav-links button').forEach(b => {
+    b.classList.remove('active');
+  });
+
+  button.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* OPENING ANIMATION */
+
+const introMessages = [
+  "Hey there :D",
+  "This is my business site for Minecraft building projects and purchases. All the information you need is in the Info tab! 0_o"
+];
+
+let introIndex = 0;
+const introText = document.getElementById('introText');
+
+function runIntro() {
+  introText.textContent = introMessages[introIndex];
+  introText.classList.remove('show');
+
+  void introText.offsetWidth;
+  introText.classList.add('show');
+
+  setTimeout(() => {
+    introIndex++;
+
+    if (introIndex < introMessages.length) {
+      introText.classList.remove('show');
+      setTimeout(runIntro, 450);
+    } else {
+      setTimeout(() => {
+        document.getElementById('intro').style.transition =
+          'opacity .8s ease';
+        document.getElementById('intro').style.opacity = '0';
+
+        setTimeout(() => {
+          document.getElementById('intro').style.display = 'none';
+          document.getElementById('app').classList.add('loaded');
+
+          const warning = document.getElementById('warning');
+          warning.classList.add('show');
+
+          setTimeout(() => {
+            warning.classList.remove('show');
+          }, 5100);
+
+        }, 850);
+      }, 2200);
+    }
+  }, 2600);
+}
+
+window.addEventListener('load', runIntro);
+
+/* YOUTUBE MUSIC PLAYER */
+
+const songs = [
+  { id: 'r22AG0WKV1M', name: 'Song 1' },
+  { id: 'fWunFmsMxE0', name: 'Song 2' },
+  { id: 'BuzJ5NArvgw', name: 'Song 3' }
+];
+
+let player;
+let currentSong = 0;
+let musicPlaying = false;
+let muted = false;
+
+const playBtn = document.getElementById('playBtn');
+const muteBtn = document.getElementById('muteBtn');
+const trackName = document.getElementById('trackName');
+
+const youtubeScript = document.createElement('script');
+youtubeScript.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(youtubeScript);
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('youtube-player', {
+    height: '1',
+    width: '1',
+    videoId: songs[0].id,
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      playsinline: 1,
+      rel: 0
+    },
+    events: {
+      onReady: function() {
+        trackName.textContent = 'Music ready';
+      },
+      onStateChange: function(event) {
+        if (event.data === YT.PlayerState.ENDED) {
+          currentSong++;
+
+          if (currentSong < songs.length) {
+            playSong(currentSong);
+          } else {
+            musicPlaying = false;
+            playBtn.textContent = '▶ Replay';
+            trackName.textContent = 'Playlist finished';
+          }
+        }
+
+        if (event.data === YT.PlayerState.PLAYING) {
+          musicPlaying = true;
+          playBtn.textContent = '❚❚ Pause';
+        }
+
+        if (event.data === YT.PlayerState.PAUSED) {
+          musicPlaying = false;
+          playBtn.textContent = '▶ Play';
+        }
+      }
+    }
+  });
+}
+
+function playSong(index) {
+  if (!player || !player.loadVideoById) return;
+
+  currentSong = index;
+  trackName.textContent = songs[index].name;
+
+  if (muted) player.mute();
+  else player.unMute();
+
+  player.loadVideoById(songs[index].id);
+  musicPlaying = true;
+  playBtn.textContent = '❚❚ Pause';
+}
+
+function toggleMusic() {
+  if (!player || !player.playVideo) {
+    trackName.textContent = 'Loading music...';
+    return;
+  }
+
+  if (musicPlaying) {
+    player.pauseVideo();
+    musicPlaying = false;
+    playBtn.textContent = '▶ Play';
+  } else {
+    if (currentSong >= songs.length) currentSong = 0;
+
+    if (player.getPlayerState() === YT.PlayerState.PAUSED) {
+      player.playVideo();
+    } else {
+      playSong(currentSong);
+    }
+  }
+}
+
+function toggleMute() {
+  if (!player || !player.mute) return;
+
+  muted = !muted;
+
+  if (muted) {
+    player.mute();
+    muteBtn.textContent = 'Unmute';
+  } else {
+    player.unMute();
+    muteBtn.textContent = 'Mute';
+  }
+}
+</script>
+
+</body>
+</html>
